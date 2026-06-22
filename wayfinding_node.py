@@ -185,9 +185,10 @@ class WayfindingNode(Node):
     BRAKE_ACCEL = 0.20
 
     ACCEPT_RADIUS = 1.8
-    FINAL_ACCEPT_RADIUS = 1.6
+    FINAL_ACCEPT_RADIUS = 1.15
     YAW_ACCEPT = math.radians(38.0)
-    FINAL_YAW_ACCEPT = math.radians(22.0)
+    FINAL_YAW_ACCEPT = math.radians(35.0)
+    FINAL_TIGHT_ACCEPT_RADIUS = 0.85
     SWITCH_HOLD_TIME = 0.25
 
     YAW_BLEND_START = 3.8
@@ -413,7 +414,13 @@ class WayfindingNode(Node):
         yaw_limit = self.FINAL_YAW_ACCEPT if is_final else self.YAW_ACCEPT
 
         if is_final:
-            close_enough = distance < radius
+            close_enough = (
+                distance < radius
+                and (
+                    abs(yaw_error) < yaw_limit
+                    or distance < self.FINAL_TIGHT_ACCEPT_RADIUS
+                )
+            )
         else:
             close_enough = distance < radius and abs(yaw_error) < yaw_limit
         if not close_enough:
